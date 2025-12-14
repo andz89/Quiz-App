@@ -1,26 +1,28 @@
 import { create } from "zustand";
 
-export const useAppStore = create((set) => ({
-  activeId: null,
-  htmlData: {},
+const useQuestionStore = create((set) => ({
+  questions: [],
 
-  setActiveId: (id) => set({ activeId: id }),
-
-  setHtmlForId: (id, html) =>
+  addQuestion: (question) =>
     set((state) => ({
-      htmlData: {
-        ...state.htmlData,
-        [id]: html,
-      },
+      questions: [...state.questions, question],
     })),
 
-  // function to inject HTML into the DOM
-  injectHtmlToElement: (id, html) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.innerHTML = html;
-    } else {
-      console.warn("Element not found for ID:", id);
-    }
-  },
+  updateQuestion: (id, updatedData) =>
+    set((state) => ({
+      questions: state.questions.map((q) =>
+        q.id === id ? { ...q, ...updatedData } : q
+      ),
+    })),
+
+  removeQuestion: (id) =>
+    set((state) => ({
+      questions: state.questions.filter((q) => q.id !== id),
+    })),
+
+  setQuestions: (list) => set({ questions: list }),
+
+  clearQuestions: () => set({ questions: [] }),
 }));
+
+export default useQuestionStore;

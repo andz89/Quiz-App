@@ -41,6 +41,7 @@ const Header = async () => {
             ) : (
               <>
                 <Link href="/">Home</Link>
+                <Link href="/fullscreen">Fullscreen</Link>
 
                 <Link href="/account">Account</Link>
                 <form>
