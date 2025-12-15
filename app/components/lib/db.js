@@ -12,6 +12,7 @@ const slides = [
         height: 120,
         text: "<b>Slide 1 text</b>",
         locked: false,
+        font: 20,
       },
       {
         type: "textbox",
@@ -22,6 +23,7 @@ const slides = [
         height: 120,
         text: "<b>Slide tae text</b>",
         locked: false,
+        font: 20,
       },
     ],
     background: "#ffffff",
@@ -39,6 +41,7 @@ const slides = [
         height: 120,
         text: "<b>Slide 2 text</b>",
         locked: false,
+        font: 20,
       },
       {
         type: "textbox",
@@ -49,6 +52,7 @@ const slides = [
         height: 120,
         text: "<b>Slide 2 text</b>",
         locked: false,
+        font: 20,
       },
     ],
     background: "#ffffff",

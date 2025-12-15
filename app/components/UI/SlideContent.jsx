@@ -51,10 +51,9 @@ const SlideContentDragable = ({
   return (
     <Rnd
       bounds="parent"
-      scale={scale}
       disableDragging={box.locked || !canDrag}
-      position={{ x: box.x, y: box.y }}
-      size={{ width: box.width, height: box.height }}
+      position={{ x: box.x * scale, y: box.y * scale }}
+      size={{ width: box.width * scale, height: box.height * scale }}
       enableResizing={{
         top: true,
         right: true,
@@ -127,15 +126,20 @@ const SlideContentDragable = ({
         onActivate(box.id);
       }}
       onDragStop={(e, d) => {
-        onChange({ ...box, x: d.x, y: d.y, slide_id: slide_id });
+        onChange({
+          ...box,
+          x: d.x / scale,
+          y: d.y / scale,
+          slide_id: slide_id,
+        });
       }}
       onResizeStop={(e, dir, ref, delta, pos) => {
         onChange({
           ...box,
-          width: ref.offsetWidth,
-          height: ref.offsetHeight,
-          x: pos.x,
-          y: pos.y,
+          width: ref.offsetWidth / scale, // ✅ FIX
+          height: ref.offsetHeight / scale, // ✅ FIX
+          x: pos.x / scale,
+          y: pos.y / scale,
           slide_id: slide_id,
         });
       }}
@@ -146,10 +150,11 @@ const SlideContentDragable = ({
         style={{
           width: "100%",
           height: "100%",
-          position: "relative",
+
           border: active ? "1px solid #604cc3" : "1px solid transparent",
           boxSizing: "border-box", // ✅ FIX
           background: "#fff",
+          position: "absolute",
         }}
       >
         {active && (
@@ -172,7 +177,7 @@ const SlideContentDragable = ({
               top: 4,
               right: -40,
               zIndex: 9999, // 🔑 important
-              fontSize: 12,
+              fontSize: box.font * scale + "px",
               padding: "2px 6px",
               background: "#604cc3",
               color: "#fff",
@@ -195,13 +200,13 @@ const SlideContentDragable = ({
               slide_id: slide_id,
             });
           }}
-          contentEditable={!box.locked && !canDrag}
+          contentEditable={true}
           suppressContentEditableWarning
           style={{
-            padding: 12,
-            fontSize: 24,
+            padding: 12 * scale,
+            fontSize: box.font * scale + "px",
             outline: "none",
-            cursor: box.locked ? "not-allowed" : canDrag ? "move" : "text",
+            cursor: !box.locked && canDrag ? "move" : "text",
             userSelect: box.locked ? "none" : "text",
           }}
         ></div>

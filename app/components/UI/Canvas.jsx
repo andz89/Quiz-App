@@ -8,14 +8,13 @@ const SLIDE_HEIGHT = 600;
 
 export default function PPTCanvas({ slide, onChange }) {
   const [scale, setScale] = useState(1);
-
+  const [canResize, setCanResize] = useState(true);
   const [active, setActive] = useState({
     isActive: false,
     id: null,
   });
 
   useEffect(() => {
-    let margin = 20;
     const resize = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -23,14 +22,15 @@ export default function PPTCanvas({ slide, onChange }) {
       const scaleX = vw / SLIDE_WIDTH;
       const scaleY = vh / SLIDE_HEIGHT;
 
-      setScale(Math.min(scaleX, scaleY) * 0.8);
+      setScale(Math.min(scaleX, scaleY) * 0.85);
     };
 
     resize();
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
   }, []);
-
+  const visualWidth = SLIDE_WIDTH * scale;
+  const visualHeight = SLIDE_HEIGHT * scale;
   return (
     <>
       <div
@@ -40,23 +40,22 @@ export default function PPTCanvas({ slide, onChange }) {
         }}
         style={{
           width: "100vw",
-          height: "100vh",
-          background: "#1f2937",
+          padding: "10px",
+
           display: "flex",
-          alignItems: "center",
           justifyContent: "center",
+          alignItems: "center",
         }}
       >
         <div
           style={{
-            width: SLIDE_WIDTH,
-            height: SLIDE_HEIGHT,
+            width: visualWidth,
+            height: visualHeight,
             background: "#fff",
             position: "relative",
-            transform: `scale(${scale})`,
-            transformOrigin: "center",
-            boxShadow: "0 10px 30px rgba(0,0,0,0.4)",
+            padding: "0",
           }}
+          className="shadow-sm"
         >
           {slide.objects.map((box) => (
             <SlideContentDragable
@@ -69,15 +68,12 @@ export default function PPTCanvas({ slide, onChange }) {
               activeTextbox={active}
               scale={scale}
               onChange={onChange}
+              visualHeight={visualHeight}
+              visualWidth={visualWidth}
+              SLIDE_WIDTH={SLIDE_WIDTH}
+              SLIDE_HEIGHT={SLIDE_HEIGHT}
             />
           ))}
-          {/* <SlideContentDragable
-            box={box}
-            onActivate={() => setActive(true)}
-            activeTextbox={active}
-            scale={scale}
-            onChange={onChange}
-          /> */}
         </div>
       </div>
     </>

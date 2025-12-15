@@ -37,10 +37,10 @@ const Slider = () => {
   }, []);
 
   return (
-    <div className="bg-gray-100 h-screen overflow-y-auto">
+    <div className="bg-gray-100 h-screen ">
       <div
         className="fixed top-0 left-0 z-50 w-full bg-white border-b border-gray-200 px-3 py-2
-                grid grid-cols-3 items-center shadow-sm no-select"
+                grid grid-cols-3 items-center shadow-sm no-select  "
       >
         {/* Left */}
         <div className="flex gap-1">
@@ -101,10 +101,15 @@ const Slider = () => {
       ) : (
         box.map((q) => <Canvas key={q.id} box={q} onChange={handleBoxChange} />)
       )} */}
-
-      {slidesData.map((slide) => (
-        <Canvas key={slide.slide_id} slide={slide} onChange={handleBoxChange} />
-      ))}
+      <div className="h-screen  overflow-y-scroll mt-12 pb-12 bg-gray-100">
+        {slidesData.map((slide) => (
+          <Canvas
+            key={slide.slide_id}
+            slide={slide}
+            onChange={handleBoxChange}
+          />
+        ))}
+      </div>
     </div>
   );
 };
