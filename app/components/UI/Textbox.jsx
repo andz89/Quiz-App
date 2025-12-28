@@ -1,17 +1,29 @@
 import { React, useState, useEffect, useRef } from "react";
 import { Rnd } from "react-rnd";
+import { ResizeHandle, DeleteTextboxBtn, LockTextboxBtn } from "./Tools";
+import { useSlidesStore } from "../../store/useStore";
 
 const EDGE_THRESHOLD = 10;
 
-const SlideContentDragable = ({
+const Textbox = ({
   box,
   scale,
-  activeTextbox,
-  onActivate,
+  setActiveSlide,
   slide_id,
-  onChange,
+  handleBoxChange,
+  thumbnail,
+  type,
+  handleDeleteTextbox,
 }) => {
-  const active = activeTextbox.isActive && activeTextbox.id === box.id;
+  const selectedOptionId = useSlidesStore(
+    (s) => s.slidesData.find((sl) => sl.slide_id === slide_id)?.selectedOptionId
+  );
+  const setSelectedOption = useSlidesStore((s) => s.setSelectedOption);
+
+  const activeObjectId = useSlidesStore((s) => s.activeObjectId);
+  const setActiveObject = useSlidesStore((s) => s.setActiveObject);
+
+  const active = activeObjectId === box.id;
 
   const [canDrag, setCanDrag] = useState(false);
 
@@ -38,6 +50,17 @@ const SlideContentDragable = ({
 
     setCanDrag(isEdge);
   };
+  const handlePastePlainText = (e) => {
+    e.preventDefault();
+
+    const text =
+      e.clipboardData?.getData("text/plain") ||
+      window.clipboardData?.getData("Text");
+
+    // Insert plain text at cursor
+    document.execCommand("insertText", false, text);
+  };
+
   useEffect(() => {
     if (!textRef.current) return;
 
@@ -47,11 +70,11 @@ const SlideContentDragable = ({
     if (textRef.current.innerHTML !== html) {
       textRef.current.innerHTML = html;
     }
-  }, []); // 👈 IMPORTANT: NOT box.text
+  }, [box.text]); // 👈 IMPORTANT: NOT box.text
   return (
     <Rnd
       bounds="parent"
-      disableDragging={box.locked || !canDrag}
+      disableDragging={thumbnail ? thumbnail : box.locked || !canDrag}
       position={{ x: box.x * scale, y: box.y * scale }}
       size={{ width: box.width * scale, height: box.height * scale }}
       enableResizing={{
@@ -77,6 +100,7 @@ const SlideContentDragable = ({
       resizeHandleComponent={{
         topLeft: (
           <ResizeHandle
+            thumbnail={thumbnail}
             active={active}
             locked={box.locked}
             direction="topLeft"
@@ -84,6 +108,7 @@ const SlideContentDragable = ({
         ),
         topRight: (
           <ResizeHandle
+            thumbnail={thumbnail}
             active={active}
             locked={box.locked}
             direction="topRight"
@@ -91,6 +116,7 @@ const SlideContentDragable = ({
         ),
         bottomLeft: (
           <ResizeHandle
+            thumbnail={thumbnail}
             active={active}
             locked={box.locked}
             direction="bottomLeft"
@@ -98,6 +124,7 @@ const SlideContentDragable = ({
         ),
         bottomRight: (
           <ResizeHandle
+            thumbnail={thumbnail}
             active={active}
             locked={box.locked}
             direction="bottomRight"
@@ -105,42 +132,58 @@ const SlideContentDragable = ({
         ),
 
         top: (
-          <ResizeHandle active={active} locked={box.locked} direction="top" />
+          <ResizeHandle
+            thumbnail={thumbnail}
+            active={active}
+            locked={box.locked}
+            direction="top"
+          />
         ),
         bottom: (
           <ResizeHandle
+            thumbnail={thumbnail}
             active={active}
             locked={box.locked}
             direction="bottom"
           />
         ),
         left: (
-          <ResizeHandle active={active} locked={box.locked} direction="left" />
+          <ResizeHandle
+            thumbnail={thumbnail}
+            active={active}
+            locked={box.locked}
+            direction="left"
+          />
         ),
         right: (
-          <ResizeHandle active={active} locked={box.locked} direction="right" />
+          <ResizeHandle
+            thumbnail={thumbnail}
+            active={active}
+            locked={box.locked}
+            direction="right"
+          />
         ),
       }}
       onMouseDown={(e) => {
-        e.stopPropagation(); // 🔑 critical
-        onActivate(box.id);
+        setActiveSlide(slide_id);
+        // e.stopPropagation(); // 🔑 critical
+
+        setActiveObject(box.id);
       }}
       onDragStop={(e, d) => {
-        onChange({
+        handleBoxChange({
           ...box,
           x: d.x / scale,
           y: d.y / scale,
-          slide_id: slide_id,
         });
       }}
       onResizeStop={(e, dir, ref, delta, pos) => {
-        onChange({
+        handleBoxChange({
           ...box,
           width: ref.offsetWidth / scale, // ✅ FIX
           height: ref.offsetHeight / scale, // ✅ FIX
           x: pos.x / scale,
           y: pos.y / scale,
-          slide_id: slide_id,
         });
       }}
     >
@@ -151,62 +194,77 @@ const SlideContentDragable = ({
           width: "100%",
           height: "100%",
 
-          border: active ? "1px solid #604cc3" : "1px solid transparent",
+          border:
+            !thumbnail && active
+              ? "1px solid #604cc3"
+              : "1px solid transparent",
           boxSizing: "border-box", // ✅ FIX
-          background: "#fff",
+
           position: "absolute",
+          display: "flex",
+          justifyContent: "top",
+          alignItems: "start",
+          gap: 10 * scale + "px",
         }}
       >
-        {active && (
-          <button
-            className="no-select"
-            contentEditable={false}
-            onClick={(e) => {
-              e.stopPropagation();
+        {!thumbnail && active && (
+          <>
+            <LockTextboxBtn
+              handleBoxChange={handleBoxChange}
+              scale={scale}
+              box={box}
+            />
+            <DeleteTextboxBtn
+              handleDeleteTextbox={handleDeleteTextbox}
+              scale={scale}
+            />
+          </>
+        )}
 
-              const nextLocked = !box.locked;
-
-              onChange({
-                ...box,
-                locked: nextLocked,
-                slide_id: slide_id, // ✅ correct value
-              });
+        {type === "option" && (
+          <input
+            type="checkBox"
+            name={`slide-options-${slide_id}`}
+            checked={selectedOptionId === box.id}
+            onChange={() => {
+              setSelectedOption(slide_id, box.id);
             }}
             style={{
               position: "absolute",
-              top: 4,
-              right: -40,
-              zIndex: 9999, // 🔑 important
-              fontSize: box.font * scale + "px",
-              padding: "2px 6px",
-              background: "#604cc3",
-              color: "#fff",
-              border: "none",
-              borderRadius: 4,
+              top: 10 * scale,
+              left: -40 * scale,
+              zIndex: 9999,
+              width: 25 * scale,
+              height: 25 * scale,
               cursor: "pointer",
             }}
-          >
-            {box.locked ? "🔒" : "🔓"}
-          </button>
+          />
         )}
 
         <div
           ref={textRef}
           onInput={(e) => {
             const html = e.currentTarget.innerHTML;
-            onChange({
+            handleBoxChange({
               ...box,
               text: html === "" || html === "<br>" ? "&nbsp;" : html,
-              slide_id: slide_id,
             });
           }}
-          contentEditable={true}
+          contentEditable={thumbnail ? false : true}
           suppressContentEditableWarning
+          onPaste={handlePastePlainText}
           style={{
-            padding: 12 * scale,
+            width: box.width * scale,
+            height: box.height * scale,
+
+            padding: 2 * scale,
             fontSize: box.font * scale + "px",
             outline: "none",
-            cursor: !box.locked && canDrag ? "move" : "text",
+            cursor: thumbnail
+              ? "default"
+              : !box.locked && canDrag
+              ? "move"
+              : "text",
             userSelect: box.locked ? "none" : "text",
           }}
         ></div>
@@ -214,78 +272,5 @@ const SlideContentDragable = ({
     </Rnd>
   );
 };
-const ResizeHandle = ({ direction, active, locked }) => {
-  const HANDLE_SIZE = 9;
-  const BORDER_SIZE = 1;
-  const OFFSET = HANDLE_SIZE / 2 + BORDER_SIZE;
-  const addCornerValue = 12;
-  const addMiddleValue = 7;
-  const base = {
-    width: HANDLE_SIZE,
-    height: HANDLE_SIZE,
-    background: "#fff",
-    border: "1px solid #604cc3",
-    // borderRadius: "50%",
-    position: "absolute",
-    zIndex: 20,
-    pointerEvents: "auto", // ⭐ IMPORTANT
-  };
 
-  const positions = {
-    topLeft: {
-      top: -OFFSET + addCornerValue,
-      left: -OFFSET + addCornerValue,
-      cursor: "nwse-resize",
-    },
-    topRight: {
-      top: -OFFSET + addCornerValue,
-      right: -OFFSET + addCornerValue,
-      cursor: "nesw-resize",
-    },
-    bottomLeft: {
-      bottom: -OFFSET + addCornerValue,
-      left: -OFFSET + addCornerValue,
-      cursor: "nesw-resize",
-    },
-    bottomRight: {
-      bottom: -OFFSET + addCornerValue,
-      right: -OFFSET + addCornerValue,
-      cursor: "nwse-resize",
-    },
-
-    top: {
-      top: -OFFSET + addMiddleValue,
-      left: "50%",
-      transform: "translateX(-50%)",
-      cursor: "ns-resize",
-    },
-    bottom: {
-      bottom: -OFFSET + addMiddleValue,
-      left: "50%",
-      transform: "translateX(-50%)",
-      cursor: "ns-resize",
-    },
-    left: {
-      left: -OFFSET + addMiddleValue,
-      top: "50%",
-      transform: "translateY(-50%)",
-      cursor: "ew-resize",
-    },
-    right: {
-      right: -OFFSET + addMiddleValue,
-      top: "50%",
-      transform: "translateY(-50%)",
-      cursor: "ew-resize",
-    },
-  };
-
-  return (
-    <>
-      {active && !locked && (
-        <div style={{ ...base, ...positions[direction] }} />
-      )}
-    </>
-  );
-};
-
-export { SlideContentDragable };
+export { Textbox };

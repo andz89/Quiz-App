@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import Image from "next/image";
 import { signUp } from "../auth/actions";
+
 const signin = () => {
   const [error, setError] = useState("");
   const handleSignUpFormData = async (formData) => {

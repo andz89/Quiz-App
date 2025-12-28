@@ -1,10 +1,10 @@
 import React from "react";
-import Fullscreen from "../components/UI/Fullscreen";
+import Slider from "../components/UI/Presentation";
 
 const page = () => {
   return (
     <div className="h-screen ">
-      <Fullscreen />
+      <Slider />
     </div>
   );
 };

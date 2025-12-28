@@ -1,29 +1,34 @@
+import { type } from "os";
+
 const slides = [
   {
     slide_id: "slide-1",
     name: "Slide 1",
+    type: "question",
     objects: [
       {
-        type: "rect",
-        id: "rect-1",
+        selectedOptionId: null,
+        type: "optio  ",
+        id: "rect-12",
         x: 120,
         y: 300,
-        width: 300,
-        height: 120,
+        width: 190,
+        height: 40,
         text: "<b>Slide 1 text</b>",
         locked: false,
         font: 20,
       },
       {
-        type: "textbox",
-        id: "textbox-1",
-        x: 120,
-        y: 100,
-        width: 300,
-        height: 120,
-        text: "<b>Slide tae text</b>",
+        font: 70,
+        height: 246.10795189708213,
+        id: "textbox-12",
         locked: false,
-        font: 20,
+
+        text: "<b>Slide tae text</b>",
+        type: "textbox",
+        width: 521.3013890183648,
+        x: 187.1203894360463,
+        y: 86.5759253446327,
       },
     ],
     background: "#ffffff",
@@ -34,22 +39,22 @@ const slides = [
     objects: [
       {
         type: "rect",
-        id: "rect-1",
+        id: "rect-13",
         x: 120,
         y: 100,
-        width: 300,
-        height: 120,
+        width: 190,
+        height: 40,
         text: "<b>Slide 2 text</b>",
         locked: false,
         font: 20,
       },
       {
         type: "textbox",
-        id: "textbox-1",
+        id: "textbox-14",
         x: 120,
         y: 100,
-        width: 300,
-        height: 120,
+        width: 190,
+        height: 40,
         text: "<b>Slide 2 text</b>",
         locked: false,
         font: 20,
@@ -123,11 +128,4 @@ export async function updateBox(slideId, boxId, updates) {
   STORE[slideId] = STORE[slideId].map((box) =>
     box.id === boxId ? { ...box, ...updates } : box
   );
-}
-
-/* -----------------------------
-   DEBUG
------------------------------- */
-export function debugStore() {
-  console.log("STORE:", JSON.parse(JSON.stringify(STORE)));
 }

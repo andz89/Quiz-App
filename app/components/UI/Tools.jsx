@@ -1,6 +1,7 @@
 import React from "react";
-
-const applyFormat = (tag) => {
+import { useSlidesStore } from "../../store/useStore";
+import { FiTrash2 } from "react-icons/fi";
+export const applyFormat = (tag) => {
   const sel = window.getSelection();
   if (!sel.rangeCount) return;
   const range = sel.getRangeAt(0);
@@ -23,4 +24,136 @@ const applyFormat = (tag) => {
     tag === "b" ? "bold" : tag === "i" ? "italic" : "underline"
   );
 };
-export default applyFormat;
+
+export const ResizeHandle = ({ direction, active, locked, thumbnail }) => {
+  const HANDLE_SIZE = 9;
+  const BORDER_SIZE = 1;
+  const OFFSET = HANDLE_SIZE / 2 + BORDER_SIZE;
+  const addCornerValue = 12;
+  const addMiddleValue = 7;
+  const base = {
+    width: HANDLE_SIZE,
+    height: HANDLE_SIZE,
+    background: "#fff",
+    border: "1px solid #604cc3",
+    // borderRadius: "50%",
+    position: "absolute",
+    zIndex: 20,
+    pointerEvents: "auto", // ⭐ IMPORTANT
+  };
+
+  const positions = {
+    topLeft: {
+      top: -OFFSET + addCornerValue,
+      left: -OFFSET + addCornerValue,
+      cursor: "nwse-resize",
+    },
+    topRight: {
+      top: -OFFSET + addCornerValue,
+      right: -OFFSET + addCornerValue,
+      cursor: "nesw-resize",
+    },
+    bottomLeft: {
+      bottom: -OFFSET + addCornerValue,
+      left: -OFFSET + addCornerValue,
+      cursor: "nesw-resize",
+    },
+    bottomRight: {
+      bottom: -OFFSET + addCornerValue,
+      right: -OFFSET + addCornerValue,
+      cursor: "nwse-resize",
+    },
+
+    top: {
+      top: -OFFSET + addMiddleValue,
+      left: "50%",
+      transform: "translateX(-50%)",
+      cursor: "ns-resize",
+    },
+    bottom: {
+      bottom: -OFFSET + addMiddleValue,
+      left: "50%",
+      transform: "translateX(-50%)",
+      cursor: "ns-resize",
+    },
+    left: {
+      left: -OFFSET + addMiddleValue,
+      top: "50%",
+      transform: "translateY(-50%)",
+      cursor: "ew-resize",
+    },
+    right: {
+      right: -OFFSET + addMiddleValue,
+      top: "50%",
+      transform: "translateY(-50%)",
+      cursor: "ew-resize",
+    },
+  };
+
+  return (
+    <>
+      {!thumbnail && active && !locked && (
+        <div style={{ ...base, ...positions[direction] }} />
+      )}
+    </>
+  );
+};
+export const DeleteTextboxBtn = ({ handleDeleteTextbox, scale }) => {
+  return (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        handleDeleteTextbox();
+      }}
+      style={{
+        position: "absolute",
+        top: -50 * scale,
+        right: 13 * scale,
+        zIndex: 9999, // 🔑 important
+        fontSize: 27 * scale,
+        padding: 4 * scale,
+        background: "#c34c4cff",
+        color: "#fff",
+        border: "none",
+        borderRadius: 4,
+        cursor: "pointer",
+      }}
+    >
+      <FiTrash2 />
+    </button>
+  );
+};
+
+export const LockTextboxBtn = ({ handleBoxChange, scale, box }) => {
+  return (
+    <button
+      className="no-select"
+      contentEditable={false}
+      onClick={(e) => {
+        // e.stopPropagation();
+
+        const nextLocked = !box.locked;
+
+        handleBoxChange({
+          ...box,
+          locked: nextLocked,
+        });
+      }}
+      style={{
+        position: "absolute",
+        top: -50 * scale,
+        right: 60 * scale,
+        zIndex: 9999, // 🔑 important
+        fontSize: 18 * scale,
+        padding: 4 * scale,
+        background: "#604cc3",
+        color: "#fff",
+        border: "none",
+        borderRadius: 4,
+        cursor: "pointer",
+      }}
+    >
+      {box.locked ? "🔒" : "🔓"}
+    </button>
+  );
+};
